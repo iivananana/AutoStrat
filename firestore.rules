@@ -1,0 +1,300 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'motionPreference',
+          'soundEnabled',
+          'soundVolume',
+          'numberFormat',
+          'defaultVehicleId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'motionPreference',
+          'soundEnabled',
+          'soundVolume',
+          'numberFormat',
+          'defaultVehicleId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.uid.size() <= 128
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 200
+        && data.motionPreference is string
+        && data.motionPreference in ['full', 'reduced', 'off']
+        && data.soundEnabled is bool
+        && data.soundVolume is number
+        && data.soundVolume >= 0
+        && data.soundVolume <= 1
+        && data.numberFormat is string
+        && data.numberFormat in ['indian', 'international']
+        && data.defaultVehicleId is string
+        && data.defaultVehicleId.size() >= 1
+        && data.defaultVehicleId.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSimState(simState) {
+      return simState is map
+        && simState.keys().hasAll([
+          'profitPool',
+          'variantMix',
+          'bom',
+          'tco',
+          'cafe',
+          'plant',
+          'dealer',
+          'onRoad',
+          'competitive',
+          'cannibalization',
+          'baas',
+          'elasticity',
+          'network',
+          'funnel',
+          'channelMix',
+          'aftersales'
+        ])
+        && simState.keys().hasOnly([
+          'profitPool',
+          'variantMix',
+          'bom',
+          'tco',
+          'cafe',
+          'plant',
+          'dealer',
+          'onRoad',
+          'competitive',
+          'cannibalization',
+          'baas',
+          'elasticity',
+          'network',
+          'funnel',
+          'channelMix',
+          'aftersales'
+        ])
+        && simState.profitPool is map
+        && simState.variantMix is map
+        && simState.bom is map
+        && simState.tco is map
+        && simState.cafe is map
+        && simState.plant is map
+        && simState.dealer is map
+        && simState.onRoad is map
+        && simState.competitive is map
+        && simState.cannibalization is map
+        && simState.baas is map
+        && simState.elasticity is map
+        && simState.network is map
+        && simState.funnel is map
+        && simState.channelMix is map
+        && simState.aftersales is map;
+    }
+
+    function isValidScenario(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'vehicleId',
+          'vehicleSlug',
+          'vehicleName',
+          'oemName',
+          'activeWorkspace',
+          'simState',
+          'summaryEbitdaCr',
+          'summaryEbitdaMarginPct',
+          'summaryShouldCostInr',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'notes',
+          'vehicleId',
+          'vehicleSlug',
+          'vehicleName',
+          'oemName',
+          'activeWorkspace',
+          'simState',
+          'summaryEbitdaCr',
+          'summaryEbitdaMarginPct',
+          'summaryShouldCostInr',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.ownerId.size() <= 128
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 120
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && data.vehicleId is string
+        && data.vehicleId.size() >= 1
+        && data.vehicleId.size() <= 80
+        && data.vehicleSlug is string
+        && data.vehicleSlug.size() >= 1
+        && data.vehicleSlug.size() <= 80
+        && data.vehicleName is string
+        && data.vehicleName.size() >= 1
+        && data.vehicleName.size() <= 100
+        && data.oemName is string
+        && data.oemName.size() >= 1
+        && data.oemName.size() <= 80
+        && data.activeWorkspace is string
+        && data.activeWorkspace in [
+          'profit-pool',
+          'variant-mix',
+          'bom-teardown',
+          'powertrain-tco',
+          'cafe-compliance',
+          'plant-arbitrage',
+          'dealer-stress',
+          'on-road-financing',
+          'competitive-benchmark',
+          'cannibalization',
+          'baas-model',
+          'price-elasticity',
+          'network-expansion',
+          'launch-funnel',
+          'channel-mix',
+          'aftersales-ltv'
+        ]
+        && isValidSimState(data.simState)
+        && data.summaryEbitdaCr is number
+        && data.summaryEbitdaMarginPct is number
+        && data.summaryShouldCostInr is number
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'motionPreference',
+          'soundEnabled',
+          'soundVolume',
+          'numberFormat',
+          'defaultVehicleId',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      match /scenarios/{scenarioId} {
+        allow get: if isValidId(userId)
+          && isValidId(scenarioId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(scenarioId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidScenario(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(scenarioId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidScenario(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'notes',
+            'vehicleId',
+            'vehicleSlug',
+            'vehicleName',
+            'oemName',
+            'activeWorkspace',
+            'simState',
+            'summaryEbitdaCr',
+            'summaryEbitdaMarginPct',
+            'summaryShouldCostInr',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId)
+          && isValidId(scenarioId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

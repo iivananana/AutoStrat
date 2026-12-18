@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-primary: #080809;
+  --bg-surface: #101012;
+  --bg-elevated: #151518;
+  --bg-studio: #121215;
+  --accent-gold: #E5A93C;
+  --text-primary: #F5F5F7;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --border-hairline: #252528;
+  --status-positive: #10B981;
+  --status-negative: #EF4444;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.015em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Precision Carbon & Champagne Gold Range Slider */
+input[type="range"].terminal-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #252528;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].terminal-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: #E5A93C;
+  border: 1px solid #F3D17A;
+  cursor: pointer;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease;
+}
+
+input[type="range"].terminal-slider::-webkit-slider-thumb:hover {
+  background: #F0BC52;
+  transform: scale(1.08);
+}
+
+input[type="range"].terminal-slider:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #E5A93C;
+  outline-offset: 2px;
+}
+
+input[type="range"].terminal-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: #E5A93C;
+  border: 1px solid #F3D17A;
+  cursor: pointer;
+}
+
+/* Subtle engineering grid background for editorial canvas sections */
+.bg-precision-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@keyframes autostrat-grid-breathe {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes autostrat-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes autostrat-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-precision-grid {
+  animation: autostrat-grid-breathe 9s ease-in-out infinite;
+}
+
+.animate-word-reveal {
+  opacity: 0;
+  animation: autostrat-word-in 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-card-stagger {
+  animation: autostrat-card-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes autostrat-frame-fade {
+  from {
+    opacity: 0.25;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes autostrat-ambient-zoom {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+
+.animate-frame-fade {
+  animation: autostrat-frame-fade 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-ambient-zoom {
+  animation: autostrat-ambient-zoom 18s ease-in-out infinite;
+}
+
+/* View Transitions styling */
+@keyframes autostrat-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Motion accessibility overrides */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Neutral Carbon & Zinc Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080809;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #252528;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}

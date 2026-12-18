@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account and workspace preferences stored privately per user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "motionPreference": {
+          "type": "string",
+          "enum": ["full", "reduced", "off"]
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "soundVolume": {
+          "type": "number"
+        },
+        "numberFormat": {
+          "type": "string",
+          "enum": ["indian", "international"]
+        },
+        "defaultVehicleId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "motionPreference", "soundEnabled", "soundVolume", "numberFormat", "defaultVehicleId", "createdAt", "updatedAt"]
+    },
+    "SavedScenario": {
+      "title": "SavedScenario",
+      "description": "Saved vehicle unit economics, BOM, TCO, plant, and dealer stress simulation snapshot.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of scenario owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "vehicleId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "vehicleSlug": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "vehicleName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "oemName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "activeWorkspace": {
+          "type": "string",
+          "enum": [
+            "profit-pool",
+            "variant-mix",
+            "bom-teardown",
+            "powertrain-tco",
+            "cafe-compliance",
+            "plant-arbitrage",
+            "dealer-stress",
+            "on-road-financing",
+            "competitive-benchmark",
+            "cannibalization",
+            "baas-model",
+            "price-elasticity",
+            "network-expansion",
+            "launch-funnel",
+            "channel-mix",
+            "aftersales-ltv"
+          ]
+        },
+        "simState": {
+          "type": "object",
+          "description": "Full 16-module SimulationState map."
+        },
+        "summaryEbitdaCr": {
+          "type": "number"
+        },
+        "summaryEbitdaMarginPct": {
+          "type": "number"
+        },
+        "summaryShouldCostInr": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "vehicleId", "vehicleSlug", "vehicleName", "oemName", "activeWorkspace", "simState", "summaryEbitdaCr", "summaryEbitdaMarginPct", "summaryShouldCostInr", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and workspace preferences scoped strictly to ownerId == userId."
+    },
+    "/users/{userId}/scenarios/{scenarioId}": {
+      "schema": { "$ref": "#/entities/SavedScenario" },
+      "description": "User-saved simulation scenarios scoped strictly to parent userId with parent existence verification."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "AUTOSTRAT // Automotive Strategy & Unit Economics Workbench",
+  "description": "Institutional-grade automotive unit economics, BOM teardown, VAVE sourcing, powertrain TCO, PLI policy, plant utilization, and dealer working capital simulation workbench for Indian passenger vehicle OEMs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
